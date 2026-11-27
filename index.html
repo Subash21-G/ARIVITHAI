@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arivithai Technologies — Full Stack Engineering</title>
+<meta name="description" content="Arivithai Technologies builds web, mobile and e-commerce software, and is developing the software inside an electric vehicle.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%235ED3C8'/%3E%3Cstop offset='1' stop-color='%234D7CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M19 3 L34 29 H27 L19 15 L11 29 H4 Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com/3.4.3"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F8FC;
+    --ink:#10192E;
+    --mute:#4C5A7A;
+    --mute-2:#5B6A8A;
+    --blue:#4D7CFF;
+    --teal:#5ED3C8;
+    --violet:#8B5CF6;
+    --line: rgba(16,25,46,0.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Plus Jakarta Sans',sans-serif;
+    position:relative;
+    overflow-x:hidden;
+  }
+  a{ color:inherit; text-decoration:none; }
+  :focus-visible{ outline:2px solid var(--blue); outline-offset:3px; }
+
+  /* Soft background mesh */
+  .mesh{ position:fixed; inset:0; z-index:-1; pointer-events:none; }
+  .mesh::before, .mesh::after, .mesh span{
+    content:''; position:absolute; border-radius:9999px; filter:blur(90px);
+  }
+  .mesh::before{ width:520px; height:520px; background:#5EC5EB; opacity:0.22; top:-120px; right:-80px; }
+  .mesh::after{ width:460px; height:460px; background:#A78BFA; opacity:0.16; top:38%; left:-140px; }
+  .mesh span{ width:560px; height:560px; background:#5EDBD0; opacity:0.18; bottom:-200px; left:30%; }
+
+  .grad-text{
+    background:linear-gradient(135deg,var(--blue),var(--teal));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  h1{ letter-spacing:-1.5px; }
+
+  /* Glass pill nav */
+  .nav-pill{
+    background:rgba(255,255,255,0.6);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 8px 24px rgba(16,25,46,0.06);
+  }
+
+  .btn-primary{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--ink); color:#fff;
+    font-weight:600; font-size:0.95rem;
+    padding:13px 24px; border-radius:999px;
+    transition: box-shadow .15s ease, transform .15s ease;
+  }
+  .btn-primary:hover{ box-shadow:0 10px 24px rgba(77,124,255,0.35); transform:translateY(-1px); }
+
+  .btn-gradient{
+    display:inline-flex; align-items:center; gap:8px;
+    background:linear-gradient(135deg,var(--blue),var(--teal));
+    color:#fff; font-weight:600; font-size:0.9rem;
+    padding:11px 20px; border-radius:999px;
+    transition: box-shadow .15s ease, transform .15s ease;
+  }
+  .btn-gradient:hover{ box-shadow:0 10px 24px rgba(77,124,255,0.4); transform:translateY(-1px); }
+
+  .btn-ghost{
+    display:inline-flex; align-items:center; gap:8px;
+    background:transparent; color:var(--ink);
+    font-weight:600; font-size:0.95rem;
+    padding:13px 22px; border-radius:999px;
+    border:1px solid var(--line);
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .btn-ghost:hover{ border-color:rgba(16,25,46,0.2); background:rgba(16,25,46,0.03); }
+
+  .card{
+    background:rgba(255,255,255,0.8);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow: 0 10px 30px rgba(16,25,46,0.06);
+  }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,0.7);
+    border:1px solid var(--line);
+    border-radius:999px; padding:6px 14px;
+    font-size:0.75rem; font-weight:600; letter-spacing:0.04em; color:var(--mute);
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--teal)); }
+
+  /* Glassmorphic bubble cluster */
+  .bubble-field{ position:relative; width:100%; height:420px; touch-action:none; cursor:grab; }
+  .bubble-field.dragging{ cursor:grabbing; }
+  .bubble-field.dragging .bubble{ animation-play-state:paused; }
+  .bubble{
+    position:absolute; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.7);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: inset -6px -8px 14px rgba(16,25,46,0.08), inset 6px 8px 14px rgba(255,255,255,0.5), 0 14px 28px rgba(16,25,46,0.12);
+  }
+  @keyframes floatA{
+    0%{ transform:translate(0,0) rotate(0deg) scale(1); }
+    25%{ transform:translate(18px,-26px) rotate(4deg) scale(1.04); }
+    55%{ transform:translate(-14px,-10px) rotate(-3deg) scale(0.98); }
+    80%{ transform:translate(10px,18px) rotate(2deg) scale(1.02); }
+    100%{ transform:translate(0,0) rotate(0deg) scale(1); }
+  }
+  @keyframes floatB{
+    0%{ transform:translate(0,0) rotate(0deg) scale(1); }
+    30%{ transform:translate(-22px,16px) rotate(-5deg) scale(0.97); }
+    60%{ transform:translate(14px,24px) rotate(3deg) scale(1.03); }
+    85%{ transform:translate(-8px,-14px) rotate(-2deg) scale(1); }
+    100%{ transform:translate(0,0) rotate(0deg) scale(1); }
+  }
+
+  .insight-card{
+    position:absolute;
+    background:rgba(255,255,255,0.75);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border:1px solid rgba(255,255,255,0.7);
+    border-radius:16px;
+    box-shadow: 0 14px 30px rgba(16,25,46,0.1);
+    pointer-events:none;
+  }
+
+  .feature-strip{
+    background:rgba(255,255,255,0.7);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border:1px solid rgba(255,255,255,0.7);
+    border-radius:22px;
+    box-shadow: 0 10px 30px rgba(16,25,46,0.06);
+  }
+  .icon-tile{ width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+
+  .reveal{ opacity:0; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1 !important; transform:none !important; }
+    .bubble{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="mesh"><span></span></div>
+
+<!-- NAVBAR -->
+<header class="fixed top-0 left-0 w-full z-50 px-4 sm:px-6 pt-4">
+  <div class="max-w-6xl mx-auto nav-pill rounded-full px-5 py-3 flex items-center justify-between">
+    <a href="#home" class="flex items-center gap-2.5">
+      <svg width="26" height="22" viewBox="0 0 38 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGrad" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#5ED3C8"/>
+            <stop offset="1" stop-color="#4D7CFF"/>
+          </linearGradient>
+        </defs>
+        <path d="M19 3 L34 29 H27 L19 15 L11 29 H4 Z" fill="url(#logoGrad)"/>
+      </svg>
+      <span class="font-extrabold text-lg tracking-tight">Arivithai</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-[var(--mute)]">
+      <a href="#about" class="hover:text-[var(--ink)] transition-colors">About</a>
+      <a href="#services" class="hover:text-[var(--ink)] transition-colors">Services</a>
+      <a href="#contact" class="hover:text-[var(--ink)] transition-colors">Contact</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href="#contact" class="btn-gradient text-sm hidden sm:inline-flex">Start a project</a>
+      <button id="menuBtn" class="md:hidden w-10 h-10 flex items-center justify-center rounded-full border border-[var(--line)]" aria-label="Toggle menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobileMenu" class="hidden max-w-6xl mx-auto mt-2 nav-pill rounded-2xl px-6 py-5 flex flex-col gap-4 text-sm font-medium text-[var(--mute)]">
+    <a href="#about" class="hover:text-[var(--ink)] transition-colors">About</a>
+    <a href="#services" class="hover:text-[var(--ink)] transition-colors">Services</a>
+    <a href="#contact" class="hover:text-[var(--ink)] transition-colors">Contact</a>
+    <a href="#contact" class="btn-gradient text-sm justify-center">Start a project</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="home" class="px-6 pt-36 pb-20">
+  <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 items-center">
+    <div class="reveal" id="hero-content">
+      <span class="eyebrow mb-6"><span class="dot"></span>FULL STACK DEVELOPMENT STUDIO</span>
+      <h1 class="font-extrabold text-[2.6rem] sm:text-5xl lg:text-[3.6rem] leading-[1.08] mb-6">
+        Full-stack software,<br><span class="grad-text">built to ship.</span>
+      </h1>
+      <p class="text-[var(--mute)] text-base md:text-lg leading-relaxed max-w-md mb-9">
+        Arivithai Technologies designs and builds web, mobile and e-commerce
+        platforms — and we're currently developing the software inside an
+        electric vehicle.
+      </p>
+      <div class="flex items-center gap-4 flex-wrap">
+        <a href="#contact" class="btn-primary">Start a project</a>
+        <a href="#services" class="btn-ghost">Our services</a>
+      </div>
+    </div>
+
+    <div class="relative">
+      <div class="bubble-field" id="bubbleField">
+        <div class="bubble" style="width:120px;height:120px;top:6%;left:10%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9), rgba(77,124,255,0.35) 55%, transparent 80%); animation:floatA 9s ease-in-out infinite;"></div>
+        <div class="bubble" style="width:70px;height:70px;top:4%;right:14%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9), rgba(94,211,200,0.4) 55%, transparent 80%); animation:floatB 8s ease-in-out infinite; animation-delay:0.6s;"></div>
+        <div class="bubble" style="width:160px;height:160px;top:34%;left:30%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85), rgba(167,139,250,0.3) 55%, transparent 80%); animation:floatA 11s ease-in-out infinite; animation-delay:1.2s;"></div>
+        <div class="bubble" style="width:54px;height:54px;top:50%;right:6%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9), rgba(77,124,255,0.4) 55%, transparent 80%); animation:floatB 10s ease-in-out infinite; animation-delay:2s;"></div>
+        <div class="bubble" style="width:90px;height:90px;bottom:10%;left:12%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9), rgba(94,211,200,0.35) 55%, transparent 80%); animation:floatA 8.5s ease-in-out infinite; animation-delay:0.3s;"></div>
+        <div class="bubble" style="width:44px;height:44px;bottom:16%;right:26%;background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9), rgba(167,139,250,0.35) 55%, transparent 80%); animation:floatB 9.5s ease-in-out infinite; animation-delay:1.6s;"></div>
+
+        <div class="insight-card px-4 py-3 text-xs font-semibold" style="top:2%;left:-4%;">
+          <span class="text-[var(--teal)]">✓</span> React · React Native · TypeScript
+        </div>
+        <div class="insight-card px-4 py-3 text-xs font-semibold" style="bottom:4%;right:-4%;">
+          <span class="text-[var(--blue)]">✓</span> EV software project — in development
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE STRIP -->
+  <div class="max-w-6xl mx-auto mt-16 reveal">
+    <div class="feature-strip px-6 py-6 flex flex-wrap gap-6 justify-between">
+      <div class="flex items-center gap-3">
+        <div class="icon-tile" style="background:rgba(77,124,255,0.12)">🌐</div>
+        <span class="font-semibold text-sm">Web apps</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="icon-tile" style="background:rgba(94,211,200,0.15)">📱</div>
+        <span class="font-semibold text-sm">Mobile apps</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="icon-tile" style="background:rgba(167,139,250,0.15)">🛒</div>
+        <span class="font-semibold text-sm">E-commerce</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="icon-tile" style="background:rgba(77,124,255,0.12)">⚡</div>
+        <span class="font-semibold text-sm">EV &amp; IoT</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="px-6 py-24">
+  <div class="max-w-5xl mx-auto reveal">
+    <span class="eyebrow mb-5"><span class="dot"></span>ABOUT US</span>
+    <h2 class="font-extrabold text-3xl md:text-4xl mb-8 max-w-xl" style="letter-spacing:-1px">A small studio that builds full products</h2>
+    <div class="grid lg:grid-cols-[1fr_320px] gap-10 items-start">
+      <p class="text-[var(--mute)] text-base md:text-lg leading-relaxed">
+        Arivithai Technologies is a full stack development studio specialising
+        in web and mobile applications. We design and build e-commerce
+        platforms end to end — storefront, backend and the mobile app that
+        goes with it — and we're currently developing the embedded software
+        for an Electric Vehicle (EV) project. We work close to the metal: one
+        small team, hands on every layer of the stack.
+      </p>
+      <div class="card p-6">
+        <p class="text-xs font-semibold text-[var(--mute-2)] tracking-wide mb-4">AT A GLANCE</p>
+        <dl class="space-y-4 text-sm">
+          <div><dt class="text-[var(--mute-2)]">Based in</dt><dd class="font-semibold mt-0.5">Tamil Nadu, India</dd></div>
+          <div><dt class="text-[var(--mute-2)]">Core stack</dt><dd class="font-semibold mt-0.5">React · React Native · JavaScript · TypeScript</dd></div>
+          <div><dt class="text-[var(--mute-2)]">Focus areas</dt><dd class="font-semibold mt-0.5">Web, mobile, e-commerce</dd></div>
+          <div><dt class="text-[var(--mute-2)]">Currently building</dt><dd class="font-semibold mt-0.5">An EV software project</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="px-6 py-24">
+  <div class="max-w-5xl mx-auto reveal">
+    <span class="eyebrow mb-5"><span class="dot"></span>SERVICES</span>
+    <h2 class="font-extrabold text-3xl md:text-4xl mb-12 max-w-xl" style="letter-spacing:-1px">What we build</h2>
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div class="card p-7">
+        <div class="icon-tile mb-4" style="background:rgba(77,124,255,0.12)">🌐</div>
+        <h3 class="font-bold text-lg mb-2">Web app development</h3>
+        <p class="text-[var(--mute)] text-sm">Modern, scalable web applications built with React and TypeScript.</p>
+      </div>
+      <div class="card p-7">
+        <div class="icon-tile mb-4" style="background:rgba(94,211,200,0.15)">📱</div>
+        <h3 class="font-bold text-lg mb-2">Mobile app development</h3>
+        <p class="text-[var(--mute)] text-sm">Cross-platform apps for iOS and Android with React Native.</p>
+      </div>
+      <div class="card p-7">
+        <div class="icon-tile mb-4" style="background:rgba(167,139,250,0.15)">🛒</div>
+        <h3 class="font-bold text-lg mb-2">E-commerce platforms</h3>
+        <p class="text-[var(--mute)] text-sm">Full-featured online stores, from storefront to checkout.</p>
+      </div>
+      <div class="card p-7">
+        <div class="icon-tile mb-4" style="background:rgba(77,124,255,0.12)">⚡</div>
+        <h3 class="font-bold text-lg mb-2">Emerging tech — EV &amp; IoT</h3>
+        <p class="text-[var(--mute)] text-sm">Embedded and connected software for electric vehicles and IoT devices, currently in development.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING CTA -->
+<section class="px-6 py-16">
+  <div class="max-w-4xl mx-auto card p-10 md:p-14 text-center reveal">
+    <h2 class="font-extrabold text-2xl md:text-3xl mb-4">Have a project in mind?</h2>
+    <p class="text-[var(--mute)] mb-8">We'd love to hear what you're building.</p>
+    <a href="#contact" class="btn-primary">Start a project</a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="px-6 py-24">
+  <div class="max-w-5xl mx-auto reveal">
+    <span class="eyebrow mb-5"><span class="dot"></span>CONTACT</span>
+    <h2 class="font-extrabold text-3xl md:text-4xl mb-10 max-w-xl" style="letter-spacing:-1px">Get in touch</h2>
+    <div class="card p-8 md:p-10 max-w-xl">
+      <p class="text-xs font-semibold text-[var(--mute-2)] tracking-wide mb-1">EMAIL</p>
+      <a href="mailto:subashgbose21@gmail.com" class="text-lg font-bold block mb-6 hover:text-[var(--blue)] transition-colors">subashgbose21@gmail.com</a>
+      <div class="grid sm:grid-cols-2 gap-6 mb-8">
+        <div>
+          <p class="text-xs font-semibold text-[var(--mute-2)] tracking-wide mb-1">PHONE</p>
+          <a href="tel:+917826922960" class="font-semibold hover:text-[var(--blue)] transition-colors">+91 7826922960</a>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-[var(--mute-2)] tracking-wide mb-1">LOCATION</p>
+          <p class="font-semibold">Tamil Nadu, India</p>
+        </div>
+      </div>
+      <a href="mailto:subashgbose21@gmail.com" class="btn-primary">Email us</a>
+    </div>
+  </div>
+</section>
+
+<footer class="px-6 py-8 border-t border-[var(--line)]">
+  <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[var(--mute-2)] text-sm">
+    <div class="flex items-center gap-2">
+      <svg width="18" height="15" viewBox="0 0 38 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGradFooter" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#5ED3C8"/>
+            <stop offset="1" stop-color="#4D7CFF"/>
+          </linearGradient>
+        </defs>
+        <path d="M19 3 L34 29 H27 L19 15 L11 29 H4 Z" fill="url(#logoGradFooter)"/>
+      </svg>
+      <p id="year">© 2026 Arivithai Technologies</p>
+    </div>
+    <p>React · React Native · TypeScript</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = '© ' + new Date().getFullYear() + ' Arivithai Technologies';
+
+  // Mobile nav toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => {
+    const isOpen = !mobileMenu.classList.contains('hidden');
+    mobileMenu.classList.toggle('hidden');
+    menuBtn.setAttribute('aria-expanded', String(!isOpen));
+  });
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!prefersReduced && window.gsap) {
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      gsap.fromTo(el, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', delay: i * 0.05 });
+    });
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.style.opacity = 1);
+  }
+
+  // Draggable bubble cluster — tilt with perspective while dragging, resumes idle float on release
+  const field = document.getElementById('bubbleField');
+  let dragging = false, startX = 0, startY = 0;
+  const startDrag = (x, y) => { dragging = true; startX = x; startY = y; field.classList.add('dragging'); };
+  const moveDrag = (x, y) => {
+    if (!dragging) return;
+    const dx = x - startX, dy = y - startY;
+    field.style.transform = `perspective(700px) rotateX(${(-dy / 14).toFixed(2)}deg) rotateY(${(dx / 14).toFixed(2)}deg) translate(${dx * 0.15}px, ${dy * 0.15}px)`;
+  };
+  const endDrag = () => {
+    dragging = false;
+    field.classList.remove('dragging');
+    field.style.transform = '';
+  };
+  field.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+  field.addEventListener('touchstart', e => { const t = e.touches[0]; startDrag(t.clientX, t.clientY); }, { passive: true });
+  field.addEventListener('touchmove', e => { const t = e.touches[0]; moveDrag(t.clientX, t.clientY); }, { passive: true });
+  field.addEventListener('touchend', endDrag);
+</script>
+
+</body>
+</html>
